@@ -1,0 +1,9 @@
+mediapipe==1.2.3
+numpy==2.2.6
+opencv-python==5.1.0.95
+pytest==8.3.5
+PyYAML==6.0.4
+ruff==0.17.6
+torch==2.5.1
+torchvision==0.20.1
+ultralytics==8.4.225

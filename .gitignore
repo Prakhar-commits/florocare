@@ -1,0 +1,17 @@
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# large or regenerable artefacts
+data/
+runs/
+scratch/
+out/
+evals/golden/preview/
+models/*
+!models/wound_seg.pt
+!models/pose_landmarker_lite.task
+# secrets
+.env

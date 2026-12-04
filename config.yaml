@@ -1,0 +1,67 @@
+# All thresholds and paths live here (no magic numbers in code).
+paths:
+  yolo_weights: models/wound_seg.pt      # fine-tuned detector
+  sam_weights: models/sam2.1_b.pt
+  pose_model: models/pose_landmarker_lite.task
+  out_dir: out
+
+prep:
+  description: "Roboflow Universe capstone-unqay/wound-assessment v7 (CC BY 4.0, 2,927 images, hand-drawn polygons; acute + chronic wound classes merged to one 'wound' class) + composites of acute wounds onto CC-licensed arm photos with noise/JPEG degradation (train only) + tattoo/non-arm hard negatives"
+  raw_dir: data/raw/hf_wound
+  out_dir: data/yolo_rf   # Roboflow v7 (real polygons). Old pseudo-label set: data/yolo
+  min_frac: 0.004        # min candidate blob area (fraction of image)
+  min_iou: 0.5           # SAM mask vs colour candidate (relaxed from R2 0.6, see DECISIONS)
+  dup_hamming: 4         # dHash distance <= this => duplicate
+  split: [0.70, 0.15]    # train, val (rest = test)
+  seed: 0
+
+train:
+  base: models/yolo11n-seg.pt
+  imgsz: 640
+  epochs: 40
+  patience: 15
+  degrees: 30
+  batch: 16
+
+detect:
+  conf: 0.25             # tuned on val for max F1 (see DECISIONS.md)
+  imgsz: 640
+  device: auto
+  min_ring_skin: 0.5     # reject detections not surrounded by skin
+
+geometry:
+  pose_vis: 0.5          # min MediaPipe landmark visibility
+  margin: 1.25           # pad length vs wound extent
+  arm_width_cap: 1.1     # strip length <= arm width * this
+  min_coverage: 0.95
+  max_tiles: 3
+  max_aspect: 0.6        # strip may widen into a wider patch before tiling
+  max_len_frac: 0.9      # max strip length as fraction of the longer image side
+  min_len_frac: 0.15     # min strip length as fraction of the longer image side
+  skin_chroma_tol: 14    # region-grow tolerance on Cr/Cb around the wound ring
+  skin_luma_tol: 70
+  skin_cr: [133, 173]
+  skin_cb: [77, 127]
+
+render:
+  shadow_offset: 3       # px
+  shadow_strength: 0.2
+  feather: 1.0
+  pad_frac: 0.5          # pad length as fraction of strip length
+  strip_aspect: 0.32     # strip height / length
+
+thresholds:
+  E1_map50: 0.60
+  E2_dice: 0.70
+  E3_false_alarm: 0.05
+  E4_cov: 0.95
+  E4_frac: 0.90
+  E5_deg: 15
+  E5_frac: 0.90
+  E6_outside: 0.10
+  E7_identical: 1.0
+  E8_frac: 0.90
+  E8_rot_tol: 10
+  E8_scale_tol: 0.15
+  E9_cpu_p50_ms: 300
+  E10_mean: 3.5

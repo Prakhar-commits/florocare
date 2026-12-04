@@ -1,0 +1,5 @@
+line-length = 150
+extend-exclude = [".venv", "scratch", "runs", "data"]
+[lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501", "B905", "E702", "E701", "E731", "E741"]

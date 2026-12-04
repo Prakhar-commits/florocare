@@ -1,0 +1,206 @@
+{
+ "g01": {
+  "boxes": [
+   [
+    150,
+    260,
+    610,
+    440
+   ]
+  ],
+  "arm_axis": null,
+  "expected_angle": null,
+  "type": "bruise",
+  "part": "limb_closeup",
+  "size": "medium",
+  "dist": "close",
+  "tone": "I-II"
+ },
+ "g02": {
+  "boxes": [
+   [
+    320,
+    290,
+    510,
+    560
+   ]
+  ],
+  "arm_axis": [
+   [
+    570,
+    0
+   ],
+   [
+    330,
+    899
+   ]
+  ],
+  "expected_angle": 14.947283091062047,
+  "type": "bruise",
+  "part": "forearm",
+  "size": "medium",
+  "dist": "mid",
+  "tone": "I-II"
+ },
+ "g03": {
+  "boxes": [
+   [
+    360,
+    200,
+    570,
+    380
+   ]
+  ],
+  "arm_axis": [
+   [
+    0,
+    280
+   ],
+   [
+    900,
+    500
+   ]
+  ],
+  "expected_angle": 103.73626830562257,
+  "type": "bruise",
+  "part": "forearm",
+  "size": "medium",
+  "dist": "mid",
+  "tone": "I-II"
+ },
+ "g04": {
+  "boxes": [
+   [
+    330,
+    370,
+    470,
+    650
+   ]
+  ],
+  "arm_axis": [
+   [
+    130,
+    150
+   ],
+   [
+    520,
+    880
+   ]
+  ],
+  "expected_angle": 151.88679112394405,
+  "type": "bruise",
+  "part": "forearm",
+  "size": "medium",
+  "dist": "mid",
+  "tone": "I-II"
+ },
+ "g05": {
+  "boxes": [
+   [
+    340,
+    300,
+    450,
+    400
+   ]
+  ],
+  "arm_axis": [
+   [
+    450,
+    100
+   ],
+   [
+    470,
+    650
+   ]
+  ],
+  "expected_angle": 177.9174347202691,
+  "type": "bruise",
+  "part": "upper_arm",
+  "size": "small",
+  "dist": "mid",
+  "tone": "III-IV"
+ },
+ "g08": {
+  "boxes": [
+   [
+    540,
+    220,
+    650,
+    360
+   ],
+   [
+    490,
+    500,
+    610,
+    660
+   ]
+  ],
+  "arm_axis": null,
+  "expected_angle": null,
+  "type": "bruise",
+  "part": "limb_closeup",
+  "size": "small",
+  "dist": "close",
+  "tone": "III-IV",
+  "multi": 2
+ },
+ "g09": {
+  "boxes": [
+   [
+    400,
+    235,
+    500,
+    285
+   ]
+  ],
+  "arm_axis": [
+   [
+    600,
+    0
+   ],
+   [
+    660,
+    500
+   ]
+  ],
+  "expected_angle": 173.15722658736905,
+  "type": "bruise",
+  "part": "forearm",
+  "size": "tiny",
+  "dist": "mid",
+  "tone": "I-II"
+ },
+ "g11": {
+  "boxes": [
+   [
+    150,
+    170,
+    400,
+    320
+   ],
+   [
+    690,
+    455,
+    830,
+    520
+   ]
+  ],
+  "arm_axis": [
+   [
+    0,
+    285
+   ],
+   [
+    900,
+    270
+   ]
+  ],
+  "expected_angle": 89.04515874612781,
+  "type": "ulcer",
+  "part": "forearm",
+  "size": "medium",
+  "dist": "mid",
+  "tone": "I-II",
+  "multi": 2
+ }
+}
