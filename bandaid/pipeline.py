@@ -84,7 +84,7 @@ class Pipeline:
             (cx, cy), ang, ext = G.wound_rect(x.mask)
             ys, xs = np.nonzero(x.mask)
             pts = np.stack([xs, ys], 1).astype(np.float32)[:: max(len(xs) // MAX_PTS, 1)]
-            pl, rule, cov = G.plan(pts, ang, arm_ang, cap, img.shape, self.cfg)
+            pl, rule, cov = G.plan(pts, ang, arm_ang, cap, img.shape, self.cfg, rep.axis_source != "wound_axis")
             placements += pl; covs.append(cov); ws.append(len(pts)); rules.append(rule)
             rep.wounds.append({"box": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
                                "conf": x.conf, "area_frac": float(x.mask.mean()), "angle": ang,

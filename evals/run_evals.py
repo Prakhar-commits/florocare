@@ -28,6 +28,13 @@ def e1(cfg, pipe):
     return {"mask_mAP50": float(s.map50), "mask_mAP50_95": float(s.map), "mask_precision": float(s.mp), "mask_recall": float(s.mr)}
 
 
+def carried_e1(out: Path) -> dict | None:
+    """E1 depends only on the weights; without the test split keep the last full run's value, flagged."""
+    prev = out / "results.json"
+    e = json.loads(prev.read_text()).get("E1") if prev.exists() else None
+    return None if e is None else {**e, "carried_over": True}
+
+
 def run(pipe, cfg, samples):
     recs = []
     for s in samples:
@@ -91,15 +98,19 @@ def main() -> None:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--skip-cpu", action="store_true")
+    ap.add_argument("--out", default=str(OUT), help="where to write results (default: evals/)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     t0 = time.time()
     pipe = Pipeline(cfg)
     gold, negs = data.golden(), data.negatives()
-    tpos, tneg = data.test_split(cfg)
+    have_split = (Path(cfg["prep"]["out_dir"]) / "manifest.json").exists()
+    if not have_split:
+        print(f"note: {cfg['prep']['out_dir']} not found (needs the Roboflow fetch, see README) -> E1 and the test split are skipped")
+    tpos, tneg = data.test_split(cfg) if have_split else ([], [])
     variants = [v for s in gold for v in all_variants(s)]
     recs = run(pipe, cfg, gold + negs + tpos + tneg + variants)
-    res = {"E1": e1(cfg, pipe), **agg(recs, cfg)}
+    res = {"E1": e1(cfg, pipe) if have_split else carried_e1(Path(a.out)), **agg(recs, cfg)}
     base = [r for r in recs if r["source"] == "golden"]
     e8r = e8(pipe, cfg, gold, base)
     res["E8"] = {"frac_ok": sum(r["ok"] for r in e8r) / max(len(e8r), 1), "n": len(e8r),
@@ -113,10 +124,12 @@ def main() -> None:
                    "n_test_pos": len(tpos), "n_test_neg": len(tneg), "n_variants": len(variants)}
     for r in recs:
         r.pop("_pl", None)
-    (OUT / "results.json").write_text(json.dumps(res, indent=1))
-    (OUT / "records.json").write_text(json.dumps(recs, indent=1, default=float))
-    (OUT / "e8_records.json").write_text(json.dumps(e8r, indent=1))
-    with open(OUT / "results.csv", "w", newline="") as f:
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(json.dumps(res, indent=1))
+    (out / "records.json").write_text(json.dumps(recs, indent=1, default=float))
+    (out / "e8_records.json").write_text(json.dumps(e8r, indent=1))
+    with open(out / "results.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["eval", "metric", "value"])
         for e, d in res.items():
             for k, v in (d.items() if isinstance(d, dict) else []):

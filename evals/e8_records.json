@@ -1,5 +1,48 @@
 [
  {
+  "name": "g01_V3_15deg",
+  "kind": "rot",
+  "ok": true,
+  "tags": {
+   "V3": "15deg",
+   "V4": "15deg"
+  }
+ },
+ {
+  "name": "g01_V3_45deg",
+  "kind": "rot",
+  "ok": true,
+  "tags": {
+   "V3": "45deg",
+   "V4": "45deg"
+  }
+ },
+ {
+  "name": "g01_V3_90deg",
+  "kind": "rot",
+  "ok": true,
+  "tags": {
+   "V3": "90deg",
+   "V4": "90deg"
+  }
+ },
+ {
+  "name": "g01_V8_x0.5",
+  "kind": "scale",
+  "ok": true,
+  "tags": {
+   "V8": "x0.5"
+  }
+ },
+ {
+  "name": "g01_V8_x2.0",
+  "kind": "scale",
+  "ok": true,
+  "tags": {
+   "V8": "x2.0"
+  }
+ },
+ {
   "name": "g02_V3_15deg",
   "kind": "rot",
   "ok": true,
@@ -11,7 +54,7 @@
  {
   "name": "g02_V3_45deg",
   "kind": "rot",
-  "ok": false,
+  "ok": true,
   "tags": {
    "V3": "45deg",
    "V4": "45deg"
@@ -20,7 +63,7 @@
  {
   "name": "g02_V3_90deg",
   "kind": "rot",
-  "ok": false,
+  "ok": true,
   "tags": {
    "V3": "90deg",
    "V4": "90deg"
@@ -149,7 +192,7 @@
  {
   "name": "g08_V3_90deg",
   "kind": "rot",
-  "ok": true,
+  "ok": false,
   "tags": {
    "V3": "90deg",
    "V4": "90deg"
@@ -166,7 +209,7 @@
  {
   "name": "g08_V8_x2.0",
   "kind": "scale",
-  "ok": true,
+  "ok": false,
   "tags": {
    "V8": "x2.0"
   }
