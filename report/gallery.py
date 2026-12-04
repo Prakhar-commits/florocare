@@ -38,7 +38,8 @@ def build() -> list[dict]:
     cfg = load_config()
     recs = json.loads(Path("evals/records.json").read_text())
     gold, negs = data.golden(), data.negatives()
-    tpos, tneg = data.test_split(cfg)
+    have_split = (Path(cfg["prep"]["out_dir"]) / "manifest.json").exists()
+    tpos, tneg = data.test_split(cfg) if have_split else ([], [])
     samples = {s.name: s for s in gold + negs + tpos + tneg + [v for g in gold for v in all_variants(g)]}
     pipe = Pipeline(cfg)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -53,7 +54,10 @@ def build() -> list[dict]:
         if r is None:
             ex.append({"vid": vid, "name": None})
             continue
-        s = samples[r["name"]]
+        s = samples.get(r["name"])
+        if s is None:  # record from a test split that is not on this machine
+            ex.append({"vid": vid, "name": None})
+            continue
         res, rep = pipe.run(s.img)
         level = s.tags.get(vid, "")
         cv2.imwrite(str(OUT / f"{vid}.jpg"), compare(s.img, res, rep, s.name), [cv2.IMWRITE_JPEG_QUALITY, 90])

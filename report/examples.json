@@ -5,7 +5,7 @@
   "level": "bruise",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 2264.5727999915835,
+  "ms": 3611.5194000303745,
   "file": "gallery/V1.jpg"
  },
  {
@@ -14,43 +14,43 @@
   "level": "small",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 149.1692999843508,
+  "ms": 367.83400003332645,
   "file": "gallery/V2.jpg"
  },
  {
   "vid": "V3",
-  "name": "g04_V3_15deg",
-  "level": "15deg",
+  "name": "g01_V3_45deg",
+  "level": "45deg",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 353.37980001349933,
+  "ms": 883.2126000197604,
   "file": "gallery/V3.jpg"
  },
  {
   "vid": "V4",
-  "name": "g08_V3_90deg",
+  "name": "g03_V3_90deg",
   "level": "90deg",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 578.9902999822516,
+  "ms": 379.6712999464944,
   "file": "gallery/V4.jpg"
  },
  {
   "vid": "V5",
-  "name": "g03",
-  "level": "forearm",
+  "name": "g08",
+  "level": "limb_closeup",
   "status": "PLACED",
-  "coverage": 0.9617971758664955,
-  "ms": 179.55920001259074,
+  "coverage": 0.9858921161825727,
+  "ms": 1509.4748999690637,
   "file": "gallery/V5.jpg"
  },
  {
   "vid": "V6",
-  "name": "g09_V6_warm",
-  "level": "warm",
+  "name": "g04_V6_dim",
+  "level": "dim",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 123.77010000636801,
+  "ms": 744.3469999125227,
   "file": "gallery/V6.jpg"
  },
  {
@@ -58,8 +58,8 @@
   "name": "g11",
   "level": "I-II",
   "status": "PLACED",
-  "coverage": 0.814984527493454,
-  "ms": 191.7834000196308,
+  "coverage": 0.8174541775767674,
+  "ms": 482.6835999265313,
   "file": "gallery/V7.jpg"
  },
  {
@@ -68,16 +68,16 @@
   "level": "mid",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 260.64360002055764,
+  "ms": 711.8936000624672,
   "file": "gallery/V8.jpg"
  },
  {
   "vid": "V9",
-  "name": "g01_V9_gauss_s10",
+  "name": "g02_V9_gauss_s10",
   "level": "gauss_s10",
   "status": "PLACED",
-  "coverage": 0.9805415520928812,
-  "ms": 241.0710999974981,
+  "coverage": 1.0,
+  "ms": 641.2116000428796,
   "file": "gallery/V9.jpg"
  },
  {
@@ -85,8 +85,8 @@
   "name": "g08",
   "level": "multi",
   "status": "PLACED",
-  "coverage": 1.0,
-  "ms": 699.8310000053607,
+  "coverage": 0.9858921161825727,
+  "ms": 1342.7654000697657,
   "file": "gallery/V10.jpg"
  },
  {
@@ -95,7 +95,7 @@
   "level": "tattoo/distractor",
   "status": "NO_WOUND",
   "coverage": null,
-  "ms": 13.694099994609132,
+  "ms": 157.77019993402064,
   "file": "gallery/V11.jpg"
  },
  {
@@ -104,12 +104,17 @@
   "level": "no_wound",
   "status": "NO_WOUND",
   "coverage": null,
-  "ms": 57.80730000697076,
+  "ms": 113.87320002540946,
   "file": "gallery/V12.jpg"
  },
  {
   "vid": "V13",
-  "name": null
+  "name": "g01_V13_cover40",
+  "level": "cover40",
+  "status": "PLACED",
+  "coverage": 1.0,
+  "ms": 330.02270001452416,
+  "file": "gallery/V13.jpg"
  },
  {
   "vid": "V14",
@@ -117,25 +122,25 @@
   "level": "1080p",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 506.80580001790076,
+  "ms": 1011.412600055337,
   "file": "gallery/V14.jpg"
  },
  {
   "vid": "FAIL",
-  "name": "g01",
+  "name": "g01_V6_bright",
   "level": "",
   "status": "NO_WOUND",
   "coverage": 0.0,
-  "ms": 70.95620001200587,
+  "ms": 258.59280000440776,
   "file": "gallery/FAIL.jpg"
  },
  {
   "vid": "EASY",
-  "name": "g03_V9_gauss_s10",
+  "name": "g03_V3_90deg",
   "level": "",
   "status": "PLACED",
   "coverage": 1.0,
-  "ms": 183.69949999032542,
+  "ms": 383.2204000791535,
   "file": "gallery/EASY.jpg"
  }
 ]

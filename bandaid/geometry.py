@@ -21,12 +21,21 @@ class Placement:
 
 
 def wound_rect(mask: np.ndarray) -> tuple[tuple[float, float], float, tuple[float, float]]:
-    """minAreaRect of the largest contour -> (center, long-axis angle in [0,180), (long, short))."""
+    """Largest blob -> (center, long-axis angle in [0,180), (long, short)). The axis is the principal axis
+    of the blob's second moments: minAreaRect snapped blobby bruises to 0/90deg, so the angle did not
+    follow a rotated image (E8)."""
     cs, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    (cx, cy), (w, h), ang = cv2.minAreaRect(max(cs, key=cv2.contourArea))
-    if w < h:
-        ang, w, h = ang + 90.0, h, w
-    return (cx, cy), ang % 180.0, (w, h)
+    c = max(cs, key=cv2.contourArea)
+    m = cv2.moments(c)
+    if m["m00"] <= 0:  # degenerate (line / point) contour
+        (cx, cy), (w, h), ang = cv2.minAreaRect(c)
+        return (cx, cy), (ang + 90.0 if w < h else ang) % 180.0, (max(w, h), min(w, h))
+    a = 0.5 * np.arctan2(2 * m["mu11"], m["mu20"] - m["mu02"])
+    u, v = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
+    pts = c.reshape(-1, 2).astype(np.float64)
+    pu, pv = pts @ u, pts @ v
+    ctr = (pu.max() + pu.min()) / 2 * u + (pv.max() + pv.min()) / 2 * v
+    return (float(ctr[0]), float(ctr[1])), float(np.degrees(a) % 180.0), (float(np.ptp(pu)), float(np.ptp(pv)))
 
 
 def _pca_angle(skin: np.ndarray, center=None) -> float | None:
@@ -94,19 +103,30 @@ def coverage(pts: np.ndarray, placements: list[Placement]) -> float:
     return float(inside.mean())
 
 
-def plan(pts, wound_angle, arm_angle, cap, shape, cfg) -> tuple[list[Placement], str, float]:
-    """Perpendicular-to-arm first; then aligned with wound; then tile (N<=max_tiles)."""
+def _tiles(pts, along: float, n: int, cfg, cap, min_len) -> list[Placement]:
+    """n strips perpendicular to `along`, stacked along it (each covers one slice of the wound)."""
+    u = np.array([np.cos(np.radians(along)), np.sin(np.radians(along))])
+    return [fit(q, along + 90, cfg, cap, min_len) for q in np.array_split(pts[np.argsort(pts @ u)], n)]
+
+
+def plan(pts, wound_angle, arm_angle, cap, shape, cfg, arm_known: bool = True) -> tuple[list[Placement], str, float]:
+    """Perpendicular-to-arm first; then aligned with wound; then tiles across the arm, stacked along it
+    (N<=max_tiles); then tiles across the wound. Arm-relative tiles keep the angle stable when the wound
+    is too big for one strip. With no arm axis, aligned goes first: "across the arm" would then just mean
+    "across the wound", which blew long wounds up into frame-sized patches."""
     g = cfg["geometry"]
     min_len = g["min_len_frac"] * max(shape[:2])
     top = g["max_len_frac"] * max(shape[:2])
     cap = min(cap, top) if cap else top
     options = [("perpendicular", [fit(pts, arm_angle + 90, cfg, cap, min_len)]),
                ("aligned", [fit(pts, wound_angle, cfg, cap, min_len)])]
-    u = np.array([np.cos(np.radians(wound_angle)), np.sin(np.radians(wound_angle))])
-    order = np.argsort(pts @ u)
+    if not arm_known:
+        options.reverse()
     for n in range(2, g["max_tiles"] + 1):
-        groups = np.array_split(pts[order], n)
-        options.append((f"tile_{n}", [fit(q, wound_angle + 90, cfg, cap, min_len) for q in groups]))
+        options.append((f"tile_{n}", _tiles(pts, arm_angle, n, cfg, cap, min_len)))
+    if abs((wound_angle - arm_angle + 90) % 180 - 90) > 1:  # wound-relative tiles only if they differ
+        for n in range(2, g["max_tiles"] + 1):
+            options.append((f"tile_wound_{n}", _tiles(pts, wound_angle, n, cfg, cap, min_len)))
     best = max(((r, p, coverage(pts, p)) for r, p in options), key=lambda x: x[2])
     for rule, pl in options:
         cov = coverage(pts, pl)

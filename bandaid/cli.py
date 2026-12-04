@@ -1,4 +1,5 @@
 """python -m bandaid.cli photo.jpg [more.jpg ...] -o out/"""
+import utils.session
 import argparse
 import json
 from pathlib import Path
