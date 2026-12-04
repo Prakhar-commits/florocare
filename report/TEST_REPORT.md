@@ -8,44 +8,43 @@
 
 **5 of 10 evals pass** their threshold.
 
-Misses: E2 (0.456 vs >= 0.7), E4 (0.5 vs >= 0.9), E5 (0.75 vs >= 0.9), E8 (0.84 vs >= 0.9), E10 (2.83 vs >= 3.5)
+Misses: E2 (0.562 vs >= 0.7), E4 (0.625 vs >= 0.9), E5 (0.75 vs >= 0.9), E8 (0.867 vs >= 0.9), E10 (2.83 vs >= 3.5)
 
-**Biggest failure modes** (wound samples with coverage < 0.95, 79 of 152):
-1. not detected (model recall on diffuse / low-contrast wound) - 59 cases
-2. mask boundary vs ground truth - 16 cases
-3. no limb axis found (skin PCA unusable) -> angle arbitrary - 2 cases
+**Biggest failure modes** (wound samples with coverage < 0.95, 72 of 160):
+1. not detected (model recall on diffuse / low-contrast wound) - 50 cases
+2. mask boundary vs ground truth - 19 cases
+3. wound too large / irregular for 95% pad coverage within the length cap - 2 cases
 
 ## 2. Setup
 
-- Model: YOLO11n-seg fine-tuned, single class `wound` (ultralytics 8.4.225, torch 2.5.1+cu121)
+- Model: YOLO11n-seg fine-tuned, single class `wound` (ultralytics 8.4.225, torch 2.5.1+cpu)
 - Data: Roboflow Universe capstone-unqay/wound-assessment v7 (CC BY 4.0, 2,927 images, hand-drawn polygons; acute + chronic wound classes merged to one 'wound' class) + composites of acute wounds onto CC-licensed arm photos with noise/JPEG degradation (train only) + tattoo/non-arm hard negatives
 - Held-out split (real images): train 2187 / val 389 / test 343 (+ synthetic train images)
-- Golden: 8 hand-labelled arm photos (Wikimedia Commons, CC; see `evals/golden/ATTRIBUTION.json`), 29 no-wound arm photos, 144 synthetic variants, 340+3 test-split images
-- Hardware: Intel64 Family 6 Model 186 Stepping 2, GenuineIntel, GPU NVIDIA GeForce RTX 4050 Laptop GPU; Python 3.10.0
+- Golden: 8 hand-labelled arm photos (Wikimedia Commons, CC; see `evals/golden/ATTRIBUTION.json`), 29 no-wound arm photos, 152 synthetic variants, 340+3 test-split images
+- Hardware: Intel64 Family 6 Model 170 Stepping 4, GenuineIntel, GPU none; Python 3.10.4
 
 ## 3. E1-E10
 
 | Eval | What | Value | Threshold | Result |
 |---|---|---|---|---|
 | E1 | Detection: mask mAP50 (test split) | 0.656 | >= 0.6 | ✅ |
-| E2 | Segmentation: mean Dice (golden) | 0.456 | >= 0.7 | ❌ |
+| E2 | Segmentation: mean Dice (golden) | 0.562 | >= 0.7 | ❌ |
 | E3 | False-alarm rate (29 no-wound arms) | 0.034 | <= 0.05 | ✅ |
-| E4 | Coverage >=0.95 on fraction of golden | 0.500 | >= 0.9 | ❌ |
+| E4 | Coverage >=0.95 on fraction of golden | 0.625 | >= 0.9 | ❌ |
 | E5 | Angle within 15deg (measured n=4) | 0.750 | >= 0.9 | ❌ |
-| E6 | Band-aid area outside skin | 0.078 | <= 0.1 | ✅ |
+| E6 | Band-aid area outside skin | 0.077 | <= 0.1 | ✅ |
 | E7 | Pixels outside footprint bit-identical | 1.000 | = 1.0 | ✅ |
-| E8 | Metamorphic consistency | 0.840 | >= 0.9 | ❌ |
-| E9 | CPU p50 latency @640px (ms) | 118.241 | <= 300 | ✅ |
+| E8 | Metamorphic consistency | 0.867 | >= 0.9 | ❌ |
+| E9 | CPU p50 latency @640px (ms) | 232.071 | <= 300 | ✅ |
 | E10 | Realism, LLM-judge mean (1-5) | 2.833 | >= 3.5 | ❌ |
 
 **E9 latency (ms, 640px, golden images)**
 
 | device | detect p50/p95 | geometry p50/p95 | render p50/p95 | total p50/p95 |
 |---|---|---|---|---|
-| cpu | 84 / 173 | 30 / 43 | 17 / 109 | 118 / 338 |
-| gpu | 36 / 115 | 30 / 43 | 20 / 111 | 82 / 264 |
+| cpu | 117 / 282 | 79 / 97 | 50 / 313 | 232 / 686 |
 
-E1 note: held-out test is 343 images with **pseudo-label** ground truth, so it is noisy. E2/E4/E5 use hand-labelled golden (n=8), E5 only where an arm axis was visible (n=4). E10: 6 images rated by Claude (LLM judge) with a fixed rubric (`evals/e10_ratings.csv`), not a human.
+E1 note: held-out Roboflow test split (343 images, hand-drawn polygons). E2/E4/E5 use hand-labelled golden (n=8), E5 only where an arm axis was visible (n=4). E10: 6 images rated by Claude (LLM judge) with a fixed rubric (`evals/e10_ratings.csv`), not a human.
 
 ## 4. Variance x eval grid
 
@@ -53,22 +52,22 @@ Cell = pass/fail of that eval restricted to samples carrying that variance tag. 
 
 | Row | Variance | E1 | E2 | E3 | E4 | E5 | E6 | E8 | E9 | E10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| V1 | Wound type | ✅ 0.76 det (n=348) | ❌ 0.59 (n=348) |  | ❌ 48% (n=348) |  |  |  |  |  |
-| V2 | Wound size |  |  |  | ❌ 48% (n=348) |  |  | ❌ 84% (n=25) |  |  |
-| V3 | Wound direction |  |  |  |  | ❌ 67% (n=15) |  | ❌ 73% (n=15) |  |  |
+| V1 | Wound type | ✅ 0.75 det (n=348) | ❌ 0.57 (n=348) |  | ❌ 47% (n=348) |  |  |  |  |  |
+| V2 | Wound size |  |  |  | ❌ 47% (n=348) |  |  | ❌ 87% (n=30) |  |  |
+| V3 | Wound direction |  |  |  |  | ❌ 67% (n=15) |  | ❌ 83% (n=18) |  |  |
 | V4 | Arm direction in frame |  |  |  |  | ❌ 67% (n=15) |  |  |  |  |
-| V5 | Body part |  |  |  | ❌ 50% (n=8) | ❌ 75% (n=4) | ✅ 1% (n=5) |  |  |  |
-| V6 | Lighting | ❌ 0.50 det (n=40) |  |  |  |  |  |  |  | not rated |
-| V7 | Skin tone | ✅ 0.62 det (n=8) |  | — |  |  |  |  |  | not rated |
-| V8 | Distance |  |  |  | ❌ 53% (n=32) |  |  | ✅ 100% (n=10) |  |  |
-| V9 | Blur / noise / JPEG | ✅ 0.62 det (n=32) |  |  | ❌ 50% (n=32) |  |  |  |  |  |
+| V5 | Body part |  |  |  | ❌ 62% (n=8) | ❌ 75% (n=4) | ✅ 0% (n=6) |  |  |  |
+| V6 | Lighting | ✅ 0.60 det (n=40) |  |  |  |  |  |  |  | not rated |
+| V7 | Skin tone | ✅ 0.75 det (n=8) |  | — |  |  |  |  |  | not rated |
+| V8 | Distance |  |  |  | ❌ 56% (n=32) |  |  | ✅ 92% (n=12) |  |  |
+| V9 | Blur / noise / JPEG | ✅ 0.72 det (n=32) |  |  | ❌ 59% (n=32) |  |  |  |  |  |
 | V10 | Several wounds |  |  |  | ❌ 50% (n=2) |  |  |  |  |  |
 | V11 | Distractors (tattoo, watch...) |  |  | ✅ 3% (n=29) |  |  |  |  |  |  |
 | V12 | No wound (negative) |  |  | ❌ 9% (n=32) |  |  |  |  |  |  |
-| V13 | Partly hidden (**no data**) |  |  |  | — |  |  |  |  |  |
-| V14 | Resolution |  |  |  |  |  |  |  | 251 ms p50 (GPU) |  |
+| V13 | Partly hidden |  |  |  | ❌ 50% (n=8) |  |  |  |  |  |
+| V14 | Resolution |  |  |  |  |  |  |  | 361 ms p50 (CPU) |  |
 
-V4 (arm direction in frame) shares the rotation samples with V3. V13 has no real photos; not covered. V10/V11 use few images.
+V4 (arm direction in frame) shares the rotation samples with V3. V13 is synthetic only (a fabric patch hides 40% of the largest wound; coverage is scored on the visible part) - no real occluded photos. V10/V11 use few images.
 
 ## 5. Gallery (original | detection overlay | result)
 
@@ -80,19 +79,19 @@ V4 (arm direction in frame) shares the rotation samples with V3. V13 has no real
 
 ![V2](gallery/V2.jpg)
 
-**V3 - Wound direction** (`g04_V3_15deg`, 15deg)
+**V3 - Wound direction** (`g01_V3_45deg`, 45deg)
 
 ![V3](gallery/V3.jpg)
 
-**V4 - Arm direction in frame** (`g08_V3_90deg`, 90deg)
+**V4 - Arm direction in frame** (`g03_V3_90deg`, 90deg)
 
 ![V4](gallery/V4.jpg)
 
-**V5 - Body part** (`g03`, forearm)
+**V5 - Body part** (`g08`, limb_closeup)
 
 ![V5](gallery/V5.jpg)
 
-**V6 - Lighting** (`g09_V6_warm`, warm)
+**V6 - Lighting** (`g04_V6_dim`, dim)
 
 ![V6](gallery/V6.jpg)
 
@@ -104,7 +103,7 @@ V4 (arm direction in frame) shares the rotation samples with V3. V13 has no real
 
 ![V8](gallery/V8.jpg)
 
-**V9 - Blur / noise / JPEG** (`g01_V9_gauss_s10`, gauss_s10)
+**V9 - Blur / noise / JPEG** (`g02_V9_gauss_s10`, gauss_s10)
 
 ![V9](gallery/V9.jpg)
 
@@ -120,17 +119,19 @@ V4 (arm direction in frame) shares the rotation samples with V3. V13 has no real
 
 ![V12](gallery/V12.jpg)
 
-**V13 - Partly hidden**: no data
+**V13 - Partly hidden** (`g01_V13_cover40`, cover40)
+
+![V13](gallery/V13.jpg)
 
 **V14 - Resolution** (`g02_V14_1080p`, 1080p)
 
 ![V14](gallery/V14.jpg)
 
-**FAIL - Honest failure** (`g01`, )
+**FAIL - Honest failure** (`g01_V6_bright`, )
 
 ![FAIL](gallery/FAIL.jpg)
 
-**EASY - Best case** (`g03_V9_gauss_s10`, )
+**EASY - Best case** (`g03_V3_90deg`, )
 
 ![EASY](gallery/EASY.jpg)
 
@@ -138,16 +139,16 @@ V4 (arm direction in frame) shares the rotation samples with V3. V13 has no real
 
 | sample | placed | coverage | dice | angle err | axis | rule | likely cause |
 |---|---|---|---|---|---|---|---|
-| g01 | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
-| g01_V14_1080p | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
-| g01_V14_480p | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
-| g01_V14_4K | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
-| g01_V3_45deg | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
+| g01_V6_bright | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
+| g01_V6_cool | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
+| g02_V6_bright | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
+| g02_V9_noise_s15 | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
+| g04 | False | 0.00 | 0.00 | nan | None | None | not detected (model recall on diffuse / low-contrast wound) |
 
 ## 7. Limitations and next steps
 
-- Training masks are pseudo-labels from an image-level-labelled set; real polygon data (Roboflow with an API key) is the single biggest quality lever.
-- Golden set is small (8 images, mostly bruises); numbers have wide error bars. V13 (occlusion) not covered.
+- Detector recall is the main limit: faint / low-contrast bruises score below detect.conf (g04, g09) and one close-up fires on the wrong region (g08). Geometry cannot fix these; more acute-wound training data (about half the Roboflow set is chronic ulcers) is the lever.
+- Golden set is small (8 images, mostly bruises); numbers have wide error bars. V13 (occlusion) is covered by synthetic variants only.
 - Diffuse bruises are hard for the segmenter; large wounds are tiled (<=3 strips) and may be under-covered.
 - Later work (not built): wound type, true size via reference marker, tissue makeup, infection cues, healing tracking, triage, dressing choice, Grad-CAM. Anything diagnostic needs clinical validation; the program only says 'consult a clinician'.
 

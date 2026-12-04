@@ -28,4 +28,7 @@ python train/train.py ; python train/tune_conf.py
 python -m evals.run_evals --all ; python report/build_report.py ; python video/make_demo.py
 pytest evals -q ; ruff check .
 ```
+Evals without the Roboflow data: `python -m evals.run_evals --all` still runs (golden, negatives, variants);
+E1 and the test split are skipped and E1 is carried over from the last full run (marked in the report).
+
 See `DECISIONS.md` for every choice/fallback and `report/TEST_REPORT.md` for results.

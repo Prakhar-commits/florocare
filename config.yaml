@@ -24,7 +24,7 @@ train:
   batch: 16
 
 detect:
-  conf: 0.25             # tuned on val for max F1 (see DECISIONS.md)
+  conf: 0.28             # tuned on val for max F1 (see DECISIONS.md)
   imgsz: 640
   device: auto
   min_ring_skin: 0.5     # reject detections not surrounded by skin
@@ -40,7 +40,7 @@ geometry:
   min_len_frac: 0.15     # min strip length as fraction of the longer image side
   skin_chroma_tol: 14    # region-grow tolerance on Cr/Cb around the wound ring
   skin_luma_tol: 70
-  skin_cr: [133, 173]
+  skin_cr: [129, 173]   # floor 129 (= just above neutral): 133 rejected pale (type I-II) skin, see DECISIONS
   skin_cb: [77, 127]
 
 render:

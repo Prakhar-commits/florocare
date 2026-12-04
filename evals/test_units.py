@@ -41,6 +41,20 @@ def test_plan_rotates_to_align_for_long_cut():
     assert rule != "perpendicular" and cov >= CFG["geometry"]["min_coverage"]
 
 
+def test_tiles_follow_arm_not_wound():
+    # big round wound, arm along x: tiles must lie across the arm (90deg), whatever the wound's own angle
+    t = np.linspace(0, 2 * np.pi, 400)
+    pts = np.stack([200 + 120 * np.cos(t), 200 + 110 * np.sin(t)], 1).astype(np.float32)
+    pl, rule, _ = G.plan(pts, 30.0, 0.0, 150.0, (400, 400), CFG)
+    assert rule.startswith("tile_") and not rule.startswith("tile_wound") and all(abs(p.angle - 90) < 1e-6 for p in pl)
+
+
+def test_no_arm_axis_prefers_aligned():
+    pts = np.array([[x, y] for x in range(100, 400) for y in (195, 205)], np.float32)  # long cut along x
+    pl, rule, _ = G.plan(pts, 0.0, 0.0, None, (1200, 1200), CFG, arm_known=False)
+    assert rule == "aligned" and pl[0].angle == 0.0
+
+
 class _NoWound:
     def __call__(self, img, conf=None):
         return []

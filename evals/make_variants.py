@@ -56,6 +56,32 @@ def crop_close(s: Sample, margin: float = 3.0) -> Sample | None:
                    tags={"V8": "close"}, source="variant", meta={**s.meta, "base": s.name})
 
 
+def occlude(s: Sample, frac: float = 0.4) -> Sample | None:
+    """V13: a fabric-coloured patch (soft edge) hides `frac` of the largest wound along its longer image axis,
+    like a sleeve edge or a finger resting on it. GT becomes the still-visible part."""
+    if s.gt is None or not s.gt.any():
+        return None
+    _, lbl, st, _ = cv2.connectedComponentsWithStats(s.gt.astype(np.uint8))
+    ys, xs = np.nonzero(lbl == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))  # largest wound only
+    (a0, a1), (b0, b1) = ((xs.min(), xs.max()), (ys.min(), ys.max()))
+    if np.ptp(ys) > np.ptp(xs):
+        (a0, a1), (b0, b1) = (b0, b1), (a0, a1)
+    m0, m1 = 0.3 * (a1 - a0 + 1), 0.3 * (b1 - b0 + 1)  # patch overhangs the wound by 30%
+    box = [int(a0 - m0), int(a0 + frac * (a1 - a0)), int(b0 - m1), int(b1 + m1)]  # (along) start, cut, (across) lo, hi
+    h, w = s.gt.shape
+    hide = np.zeros((h, w), np.float32)
+    lo_a, hi_a, lo_b, hi_b = max(box[0], 0), box[1], max(box[2], 0), box[3]
+    if np.ptp(ys) > np.ptp(xs):
+        hide[lo_a:hi_a, lo_b:hi_b] = 1.0
+    else:
+        hide[lo_b:hi_b, lo_a:hi_a] = 1.0
+    hide = cv2.GaussianBlur(hide, (0, 0), 2.0)[..., None]
+    fabric = np.full_like(s.img, (90, 50, 25))  # dark-blue fabric (BGR)
+    img = (s.img * (1 - hide) + fabric * hide).astype(np.uint8)
+    return replace(s, name=f"{s.name}_V13_cover40", img=img, gt=s.gt & (hide[..., 0] < 0.5),
+                   tags={"V13": "cover40"}, source="variant", meta={**s.meta, "base": s.name})
+
+
 def photometric(s: Sample, vid: str, level: str, fn) -> Sample:
     return replace(s, name=f"{s.name}_{vid}_{level}", img=np.clip(fn(s.img.astype(np.float32)), 0, 255).astype(np.uint8),
                    tags={vid: level}, source="variant", meta={**s.meta, "base": s.name})
@@ -101,8 +127,8 @@ def resolution_variants(s: Sample) -> list[Sample]:
 def all_variants(s: Sample) -> list[Sample]:
     out = [rotate(s, d, "V3") for d in (15, 45, 90)] + [scale(s, f, "V8") for f in (0.5, 2.0)]
     out += photometric_variants(s) + resolution_variants(s)
-    c = crop_close(s)
-    return out + ([c] if c else [])
+    extra = [crop_close(s), occlude(s)]
+    return out + [v for v in extra if v is not None]
 
 
 def resize_long(img: np.ndarray, side: int) -> np.ndarray:
